@@ -1,0 +1,152 @@
+import pygame
+from loja import loja
+
+pygame.init()
+
+turno = 2
+janela = pygame.display.set_mode((0,0))
+coisas = []
+pygame.display.set_caption("JOGO DOS TRES TEMPOS")
+icone = pygame.image.load("sprites tempo/images (2).jfif")
+pygame.display.set_icon(icone)
+tamanho_janela = janela.get_size()
+tabuleiro = pygame.image.load("sprites tempo/tabuleiro.png")
+tabuleiro = pygame.transform.scale(tabuleiro,tamanho_janela)
+quadro = (tamanho_janela[0] // 4,tamanho_janela[1] // 4)
+player = pygame.image.load("sprites tempo/player.png")
+player = pygame.transform.scale(player,quadro)
+player2 = pygame.image.load("sprites tempo/player2.png")
+player2 = pygame.transform.scale(player2,quadro)
+broto = pygame.image.load("sprites tempo/broto.png")
+broto = pygame.transform.scale(broto,quadro)
+arbusto = pygame.image.load("sprites tempo/arbusto.jfif")
+arbusto = pygame.transform.scale(arbusto,quadro)
+arvore = pygame.image.load("sprites tempo/arvore.png")
+arvore = pygame.transform.scale(arvore,quadro)
+garrafa = pygame.image.load("sprites tempo/garrafa.png")
+garrafa = pygame.transform.scale(garrafa,quadro)
+petroleo = pygame.image.load("sprites tempo/petroleo.webp")
+petroleo = pygame.transform.scale(petroleo,quadro)
+fossil = pygame.image.load("sprites tempo/fossil.jpg")
+fossil = pygame.transform.scale(fossil,quadro)
+fonte = pygame.font.SysFont(None,100)
+def f_broto(coisas,info,pos):
+            coisas.append([info[turno % 2]["tempo"],broto,pos[0] // quadro[0] * quadro[0],pos[1] // quadro[1] * quadro[1],{"quebravel":True,"passavel":True,"movivel":True}])
+            coisas.append([info[turno % 2]["tempo"] + 1,arbusto,pos[0] // quadro[0] * quadro[0],pos[1] // quadro[1] * quadro[1],{"quebravel":True,"passavel":True,"movivel":False}])
+            coisas.append([info[turno % 2]["tempo"] + 2,arvore,pos[0] // quadro[0] * quadro[0],pos[1] // quadro[1] * quadro[1],{"quebravel":False,"passavel":False,"movivel":False}])
+def f_garrafa(coisas,info,pos):
+            coisas.append([info[turno % 2]["tempo"],garrafa,pos[0] // quadro[0] * quadro[0],pos[1] // quadro[1] * quadro[1],{"quebravel":True,"passavel":True,"movivel":True}])
+            coisas.append([info[turno % 2]["tempo"] - 1,petroleo,pos[0] // quadro[0] * quadro[0],pos[1] // quadro[1] * quadro[1],{"quebravel":True,"passavel":True,"movivel":False}])
+            coisas.append([info[turno % 2]["tempo"] - 2,fossil,pos[0] // quadro[0] * quadro[0],pos[1] // quadro[1] * quadro[1],{"quebravel":False,"passavel":False,"movivel":False}])
+itens = [f_broto,f_garrafa]
+info = [{"tempo":2,"x":0,"y":0,"inventario":[f_broto,f_garrafa],"saldo":0},{"tempo":2,"x":3,"y":3,"inventario":[f_broto,f_garrafa],"saldo":0}]
+em_execuçao = True
+ultimo_turno = 0
+while em_execuçao:
+    if ultimo_turno != turno:
+        info[turno % 2]["saldo"] += 1
+        ultimo_turno = turno
+    if turno % 2 == 0:
+       t_turno = fonte.render("turno do preto",True,(255,0,0))
+    else:
+        t_turno = fonte.render("turno do branco",True,(255,0,0)) 
+    t_tempo = fonte.render("tempo atual: "+str(info[turno % 2]["tempo"]),True,(255,0,0))
+    t_saldo = fonte.render("saldo: "+str(info[turno % 2]["saldo"]),True,(255,0,0))
+    antes = info[turno % 2]
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            em_execuçao = False
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_UP:
+            try:
+                info[turno % 2]["y"] -= 1
+                turno += 1
+            except:
+                pass
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_DOWN:
+            try:
+                info[turno % 2]["y"] += 1
+                turno += 1
+            except:
+                pass
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_RIGHT:
+            try:
+                info[turno % 2]["x"] += 1
+                turno += 1
+            except:
+                pass
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_LEFT:
+            try:
+                info[turno % 2]["x"] -= 1
+                turno += 1
+            except:
+                pass
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_1:
+                info[turno % 2]["tempo"] = 1
+                turno += 1
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_2:
+                info[turno % 2]["tempo"] = 2
+                turno += 1
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_3:
+                info[turno % 2]["tempo"] = 3
+                turno += 1
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            na_açao = True
+            for coisa in coisas:
+                 if coisa[0] == info[turno % 2]["tempo"] and coisa[2] == event.pos[0] // quadro[0] * quadro[0] and coisa[3] == event.pos[1] // quadro[1] * quadro[1]:
+                      na_açao = False
+            pos = event.pos
+            while na_açao and em_execuçao:
+                for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        em_execuçao = False
+                    if event.type == pygame.KEYDOWN and event.key <= 57 and event.key >= 48:
+                        item = event.key - 49
+                        na_açao = False
+                pygame.display.flip()
+            try:
+                info[turno % 2]["inventario"][item](coisas,info,pos)
+                info[turno % 2]["inventario"].pop(item)
+                turno += 1
+            except:
+                pass
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
+            na_açao = True
+            while na_açao and em_execuçao:
+                for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        em_execuçao = False
+                    if event.type == pygame.KEYDOWN and event.key <= 57 and event.key >= 48:
+                        if info[turno % 2]["saldo"] >= 5:
+                            info[turno % 2]["saldo"] -= 5
+                            info[turno % 2]["inventario"].append(itens[event.key - 49])
+                            turno += 1
+                        na_açao = False
+                pygame.display.flip()
+    for coisa in coisas:
+         print(f"tempo:{coisa[0]} = {info[turno % 2 - 1]["tempo"]}\nx:{coisa[2]} = {info[turno % 2 - 1]["x"]}\ny{coisa[3]} = {info[turno % 2 - 1]["y"]}")
+         if coisa[0] == info[turno % 2 - 1]["tempo"] and coisa[2] == info[turno % 2 - 1]["x"] and coisa[3] == info[turno % 2 - 1]["y"]:
+              if coisa[4]["passavel"]:
+                   pass
+                   print("erro no passavel")
+              else:
+                   info[turno % 2 - 1] = antes
+                   turno += 1
+                   print("erro no reset")
+    janela.fill((0,255,0));
+    janela.blit(tabuleiro,(0,0))
+    if info[0]["tempo"] == info[turno % 2]["tempo"]:
+        janela.blit(player,(info[0]["x"] * quadro[0],info[0]["y"] * quadro[1]))
+    if info[1]["tempo"] == info[turno % 2]["tempo"]:
+        janela.blit(player2,(info[1]["x"] * quadro[0],info[1]["y"] * quadro[1]))
+    for coisa in coisas:
+         if coisa[0] == info[turno % 2]["tempo"]:
+            janela.blit(coisa[1],(coisa[2],coisa[3]))
+    janela.blit(t_turno,(0,0))
+    janela.blit(t_tempo,(0,100))
+    janela.blit(t_saldo,(0,200))
+    if info[0]["x"] == info[1]["x"] and info[0]["y"] == info[1]["y"]:
+        janela.fill((0,0,0))
+        ganhador = fonte.render(f"player {(turno - 1) % 2 + 1} ganhou",True,(255,0,0))
+        janela.blit(ganhador,(0,0))
+    pygame.display.flip()
+print(info)
