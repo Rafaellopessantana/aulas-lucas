@@ -110,18 +110,7 @@ while em_execuçao:
             except:
                 pass
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
-            na_açao = True
-            while na_açao and em_execuçao:
-                for event in pygame.event.get():
-                    if event.type == pygame.QUIT:
-                        em_execuçao = False
-                    if event.type == pygame.KEYDOWN and event.key <= 57 and event.key >= 48:
-                        if info[turno % 2]["saldo"] >= 5:
-                            info[turno % 2]["saldo"] -= 5
-                            info[turno % 2]["inventario"].append(itens[event.key - 49])
-                            turno += 1
-                        na_açao = False
-                pygame.display.flip()
+            info[turno % 2]["saldo"],info[turno % 2]["inventario"] = loja(tamanho_janela,janela,info[turno % 2]["saldo"])   
     for coisa in coisas:
          print(f"tempo:{coisa[0]} = {info[turno % 2 - 1]["tempo"]}\nx:{coisa[2]} = {info[turno % 2 - 1]["x"]}\ny{coisa[3]} = {info[turno % 2 - 1]["y"]}")
          if coisa[0] == info[turno % 2 - 1]["tempo"] and coisa[2] == info[turno % 2 - 1]["x"] and coisa[3] == info[turno % 2 - 1]["y"]:
