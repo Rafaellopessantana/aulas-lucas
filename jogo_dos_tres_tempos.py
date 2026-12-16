@@ -30,8 +30,8 @@ petroleo = pygame.transform.scale(petroleo,quadro)
 fossil = pygame.image.load("sprites tempo/fossil.jpg")
 fossil = pygame.transform.scale(fossil,quadro)
 fonte = pygame.font.SysFont(None,100)
-def f_broto(coisas,info,pos):
-            coisas.append([info[turno % 2]["tempo"],broto,pos[0] // quadro[0] * quadro[0],pos[1] // quadro[1] * quadro[1],{"quebravel":True,"passavel":True,"movivel":True}])
+def f_broto(coisas,info,pos,turno):
+            coisas.append([info[turno % 2]["tempo"],broto,info[turno % 2]["x"] // quadro[0] * quadro[0],info[turno % 2]["y"] // quadro[1] * quadro[1],{"quebravel":True,"passavel":True,"movivel":True}])
             coisas.append([info[turno % 2]["tempo"] + 1,arbusto,pos[0] // quadro[0] * quadro[0],pos[1] // quadro[1] * quadro[1],{"quebravel":True,"passavel":True,"movivel":False}])
             coisas.append([info[turno % 2]["tempo"] + 2,arvore,pos[0] // quadro[0] * quadro[0],pos[1] // quadro[1] * quadro[1],{"quebravel":False,"passavel":False,"movivel":False}])
 def f_garrafa(coisas,info,pos):
@@ -92,9 +92,9 @@ while em_execuçao:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             na_açao = True
             for coisa in coisas:
-                 if coisa[0] == info[turno % 2]["tempo"] and coisa[2] == event.pos[0] // quadro[0] * quadro[0] and coisa[3] == event.pos[1] // quadro[1] * quadro[1]:
+                 if coisa[0] == info[turno % 2]["tempo"] and coisa[2] == info[turno % 2]["x"] and coisa[3] == info[turno % 2]["y"]:
                       na_açao = False
-            pos = event.pos
+            pos = (info[turno % 2]["x"],info[turno % 2]["y"])
             while na_açao and em_execuçao:
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT:
@@ -104,7 +104,7 @@ while em_execuçao:
                         na_açao = False
                 pygame.display.flip()
             try:
-                info[turno % 2]["inventario"][item](coisas,info,pos)
+                info[turno % 2]["inventario"][item](coisas,info,pos,turno)
                 info[turno % 2]["inventario"].pop(item)
                 turno += 1
             except:
@@ -116,11 +116,9 @@ while em_execuçao:
          if coisa[0] == info[turno % 2 - 1]["tempo"] and coisa[2] == info[turno % 2 - 1]["x"] and coisa[3] == info[turno % 2 - 1]["y"]:
               if coisa[4]["passavel"]:
                    pass
-                   print("erro no passavel")
               else:
                    info[turno % 2 - 1] = antes
-                   turno += 1
-                   print("erro no reset")
+                   turno -= 1          
     janela.fill((0,255,0));
     janela.blit(tabuleiro,(0,0))
     if info[0]["tempo"] == info[turno % 2]["tempo"]:
