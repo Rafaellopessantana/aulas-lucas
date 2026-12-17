@@ -12,11 +12,24 @@ pygame.display.set_icon(icone)
 tamanho_janela = janela.get_size()
 tabuleiro = pygame.image.load("sprites tempo/tabuleiro.png")
 tabuleiro = pygame.transform.scale(tabuleiro,tamanho_janela)
+tabuleiro_3 = pygame.image.load("sprites tempo/tabuleiro futuro.png")
+tabuleiro_3 = pygame.transform.scale(tabuleiro_3,tamanho_janela)
+tabuleiros = ["♒︎⧫︎⧫︎◻︎⬧︎🖳︎📭︎📭︎♑︎♓︎⧫︎♒︎◆︎♌︎📬︎♍︎□︎❍︎📭︎☼︎♋︎♐︎♋︎♏︎●︎●︎□︎◻︎♏︎⬧︎⬧︎♋︎■︎⧫︎♋︎■︎♋︎",tabuleiro,tabuleiro,tabuleiro_3]
 quadro = (tamanho_janela[0] // 4,tamanho_janela[1] // 4)
-player = pygame.image.load("sprites tempo/player.png")
-player = pygame.transform.scale(player,quadro)
-player2 = pygame.image.load("sprites tempo/player2.png")
-player2 = pygame.transform.scale(player2,quadro)
+player11 = pygame.image.load("sprites tempo/player1(1).png")
+player11 = pygame.transform.scale(player11,quadro)
+player12 = pygame.image.load("sprites tempo/player1(2).png")
+player12 = pygame.transform.scale(player12,quadro)
+player13 = pygame.image.load("sprites tempo/player1(3).png")
+player13 = pygame.transform.scale(player13,quadro)
+formas = ["creditos ao chatgpt por parte dos designs",player11,player12,player13]
+player21 = pygame.image.load("sprites tempo/player2(1).png")
+player21 = pygame.transform.scale(player21,quadro)
+player22 = pygame.image.load("sprites tempo/player2(2).png")
+player22 = pygame.transform.scale(player22,quadro)
+player23 = pygame.image.load("sprites tempo/player2(3).png")
+player23 = pygame.transform.scale(player23,quadro)
+formas2 = ["creditos ao claude pelas peças",player21,player22,player23]
 broto = pygame.image.load("sprites tempo/broto.png")
 broto = pygame.transform.scale(broto,quadro)
 arbusto = pygame.image.load("sprites tempo/arbusto.jfif")
@@ -120,14 +133,12 @@ while em_execuçao:
                    info[turno % 2 - 1] = antes
                    turno -= 1          
     janela.fill((0,255,0));
-    janela.blit(tabuleiro,(0,0))
-    if info[0]["tempo"] == info[turno % 2]["tempo"]:
-        janela.blit(player,(info[0]["x"] * quadro[0],info[0]["y"] * quadro[1]))
-    if info[1]["tempo"] == info[turno % 2]["tempo"]:
-        janela.blit(player2,(info[1]["x"] * quadro[0],info[1]["y"] * quadro[1]))
+    janela.blit(tabuleiros[info[turno % 2]["tempo"]],(0,0))
     for coisa in coisas:
          if coisa[0] == info[turno % 2]["tempo"]:
             janela.blit(coisa[1],(coisa[2],coisa[3]))
+    janela.blit(formas[info[0]["tempo"]],(info[0]["x"] * quadro[0],info[0]["y"] * quadro[1]))
+    janela.blit(formas2[info[1]["tempo"]],(info[1]["x"] * quadro[0],info[1]["y"] * quadro[1]))
     janela.blit(t_turno,(0,0))
     janela.blit(t_tempo,(0,100))
     janela.blit(t_saldo,(0,200))
